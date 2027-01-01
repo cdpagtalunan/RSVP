@@ -610,6 +610,11 @@
     .timeline strong { font-weight: 400; color: var(--charcoal); grid-column: 2; padding-left: 4px; }
     .timeline span { font-size: 0.9rem; color: var(--muted); grid-column: 2; padding-left: 4px; }
 
+    .details__split--single { grid-template-columns: 1fr; }
+    .attire__layout { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(24px, 4vw, 56px); align-items: center; }
+    .attire__img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+    @media (max-width: 860px) { .attire__layout { grid-template-columns: 1fr; } }
+
     /* Attire */
     .attire p { color: var(--muted); }
     .attire__label { display: block; font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--brown); margin: 1.6rem 0 0.4rem; }
@@ -1198,39 +1203,29 @@
           </article>
         </div>
 
-        <!-- Schedule + Dress code -->
-        <div class="details__split">
-          <article class="card panel reveal" id="schedule">
-            <span class="eyebrow">Order of the Day</span>
-            <h3 class="panel__title">Schedule</h3>
-            <!-- TODO: Adjust times and items to match your final program -->
-            <ol class="timeline">
-              <li><time>1:30 PM</time><strong>Guest Arrival</strong><span>Caleruega Chapel, Nasugbu</span></li>
-              <li><time>2:00 PM</time><strong>Wedding Ceremony</strong><span>Holy Mass &amp; exchange of vows</span></li>
-              <li><time>3:15 PM</time><strong>Photographs</strong><span>Family &amp; entourage portraits</span></li>
-              <li><time>5:00 PM</time><strong>Cocktail Hour</strong><span>Casa Narissa, Tagaytay</span></li>
-              <li><time>6:00 PM</time><strong>Dinner &amp; Reception</strong><span>Toasts, first dance &amp; celebration</span></li>
-              <li><time>9:30 PM</time><strong>Send-off</strong><span>With love and gratitude</span></li>
-            </ol>
-          </article>
+        <!-- Dress code -->
+        <div class="details__split details__split--single">
+          <article class="card panel attire reveal" id="attire">
+            <div class="attire__layout">
+              <div class="attire__text">
+                <span class="eyebrow">What to Wear</span>
+                <h3 class="panel__title">Dress Code</h3>
+                <span class="attire__label">Attire</span>
+                <p class="attire__value">Formal or Semi-Formal</p>
+                <span class="attire__label">Gentlemen</span>
+                <p class="attire__value">Barong Tagalog, suit or polo with slacks</p>
+                <span class="attire__label">Ladies</span>
+                <p class="attire__value">Long gown, cocktail or formal dress</p>
 
-          <article class="card panel attire reveal" style="--delay: 150ms" id="attire">
-            <span class="eyebrow">What to Wear</span>
-            <h3 class="panel__title">Dress Code</h3>
-            <!-- TODO: Edit attire guidance to your preference -->
-            <span class="attire__label">Gentlemen</span>
-            <p class="attire__value">Barong Tagalog or suit</p>
-            <span class="attire__label">Ladies</span>
-            <p class="attire__value">Long gown or formal dress</p>
-
-            <ul class="swatches" aria-label="Suggested colors">
-              <li><i style="--c:#6b1d2f"></i>Burgundy</li>
-              <li><i style="--c:#7a5c4d"></i>Brown</li>
-              <li><i style="--c:#b59a85"></i>Taupe</li>
-              <li><i style="--c:#e8dfd0"></i>Sand</li>
-              <li><i style="--c:#2a2a2a"></i>Charcoal</li>
-            </ul>
-            <p class="attire__note">Earth tones are warmly encouraged. Kindly reserve white for the bride. Tagaytay evenings can be cool — a light wrap is a good idea.</p>
+                <ul class="swatches" aria-label="Suggested colors">
+                  <li><i style="--c:#dcc3a8"></i>Beige</li>
+                  <li><i style="--c:#7f9170"></i>Sage Green</li>
+                  <li><i style="--c:#6b4a3a"></i>Brown</li>
+                </ul>
+                <p class="attire__note">Earth tones are warmly encouraged. Kindly reserve white for the bride. Tagaytay evenings can be cool — a light wrap is a good idea.</p>
+              </div>
+              <img class="attire__img" src="images/guest-attire-guide.jpg" alt="Illustration of guests dressed in beige, sage green and brown formal and semi-formal attire" loading="lazy">
+            </div>
           </article>
         </div>
 
@@ -1446,17 +1441,17 @@
               <span class="field__error" aria-live="polite"></span>
             </div>
 
-            <div class="field">
+            <!-- <div class="field field--full">
               <label for="rsvp-email">Email</label>
               <input id="rsvp-email" name="email" type="email" autocomplete="email" maxlength="160" placeholder="you@example.com">
               <span class="field__error" aria-live="polite"></span>
-            </div>
+            </div> -->
 
-            <div class="field">
+            <!-- <div class="field">
               <label for="rsvp-phone">Mobile number</label>
               <input id="rsvp-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="09XX XXX XXXX">
               <span class="field__error" aria-live="polite"></span>
-            </div>
+            </div> -->
 
             <fieldset class="field field--full">
               <legend>Will you attend? <abbr title="required">*</abbr></legend>
