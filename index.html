@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <!-- TODO: Add a share image (1200x630) and uncomment: -->
   <!-- <meta property="og:image" content="https://YOUR-USERNAME.github.io/YOUR-REPO/images/og-cover.jpg"> -->
-
+<!--  -->
   <!-- Favicon: inline SVG monogram (no extra file needed) -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%236b1d2f'/%3E%3Ctext x='32' y='41' font-family='Georgia,serif' font-size='24' fill='%23f4f1ea' text-anchor='middle'%3EC%26amp;I%3C/text%3E%3C/svg%3E">
 
@@ -433,8 +433,8 @@
       isolation: isolate;
     }
     .hero__media {
-      position: absolute; inset: 0; z-index: -2;
-      /* Fallback art shown until a real photo is inserted */
+      position: absolute; inset: 0; z-index: -3;
+      /* Fallback art shown while the first photo loads */
       background:
         radial-gradient(ellipse at 30% 20%, rgba(122, 92, 77, 0.55), transparent 60%),
         radial-gradient(ellipse at 80% 90%, rgba(107, 29, 47, 0.35), transparent 55%),
@@ -442,20 +442,76 @@
       transform: scale(1.08);
       transition: transform 2.8s var(--ease-out-expo);
     }
-    .hero__media img { width: 100%; height: 100%; object-fit: cover; }
-    body.is-ready .hero__media { transform: scale(1); }
-    .hero::after { /* legibility scrim over the photo */
-      content: ""; position: absolute; inset: 0; z-index: -1;
-      background:
-        linear-gradient(180deg, rgba(42, 42, 42, 0.45) 0%, rgba(42, 42, 42, 0.2) 40%, rgba(42, 42, 42, 0.6) 100%);
+    /* Carousel: the new photo fades in above the old one while each slowly drifts */
+    .hero__slide { position: absolute; inset: 0; opacity: 0; overflow: hidden; }
+    .hero__slide.is-leaving { opacity: 1; z-index: 1; }
+    .hero__slide.is-active { opacity: 1; z-index: 2; transition: opacity 2s ease-in-out; }
+    .hero__slide img {
+      width: 100%; height: 100%; object-fit: cover;
+      object-position: var(--focus, 50% 50%);
+      transform-origin: var(--focus, 50% 50%);
     }
-    .hero__placeholder-note {
-      position: absolute; right: 16px; bottom: 16px; z-index: -1;
-      font-size: 0.6rem; letter-spacing: 0.24em; text-transform: uppercase;
-      color: rgba(249, 248, 246, 0.4);
-      border: 1px dashed rgba(249, 248, 246, 0.3); padding: 6px 10px;
+    body.is-ready .hero__slide.is-active img,
+    body.is-ready .hero__slide.is-leaving img { animation: hero-zoom-in 10s linear both; }
+    body.is-ready .hero__slide:nth-child(even).is-active img,
+    body.is-ready .hero__slide:nth-child(even).is-leaving img { animation-name: hero-zoom-out; }
+    @keyframes hero-zoom-in  { from { transform: scale(1); } to { transform: scale(1.1); } }
+    @keyframes hero-zoom-out { from { transform: scale(1.1); } to { transform: scale(1); } }
+    @media (orientation: portrait) {
+      .hero__slide img { object-position: var(--focus-tall, 50% 50%); transform-origin: var(--focus-tall, 50% 50%); }
     }
 
+    /* Warm light that sweeps across as the photo changes */
+    .hero__glow {
+      position: absolute; inset: 0; z-index: -1; opacity: 0; pointer-events: none;
+      background: linear-gradient(105deg, transparent 30%, rgba(255, 214, 165, 0.38) 50%, transparent 70%);
+    }
+    /* Softly drifting specks of light */
+    .hero__motes { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+    .hero__motes i {
+      position: absolute; left: var(--x); bottom: -20px;
+      width: var(--s); height: var(--s); border-radius: 50%; opacity: 0;
+      background: radial-gradient(circle, rgba(255, 236, 205, 0.9), rgba(255, 224, 180, 0) 70%);
+      animation: hero-mote var(--t) linear var(--d) infinite;
+    }
+    @keyframes hero-mote {
+      0% { transform: translate(0, 0); opacity: 0; }
+      15%, 70% { opacity: 0.7; }
+      100% { transform: translate(40px, -100vh); opacity: 0; }
+    }
+
+    .hero__controls { display: flex; align-items: center; justify-content: center; margin-top: 24px; }
+    .hero__controls[hidden] { display: none; }
+    .hero__controls button {
+      display: grid; place-items: center; width: 26px; height: 32px; padding: 0;
+      border: 0; background: none; color: var(--ivory); cursor: pointer;
+    }
+    .hero__controls button:focus-visible { outline: 2px solid var(--ivory); outline-offset: 2px; }
+    .hero__dot::before {
+      content: ""; width: 6px; height: 6px; border-radius: 6px;
+      background: rgba(249, 248, 246, 0.55); transition: width 0.5s, background 0.5s;
+    }
+    .hero__dot[aria-current="true"]::before { width: 20px; background: var(--ivory); }
+    .hero__pause svg { width: 12px; height: 12px; fill: currentColor; }
+    .hero__pause .icon-play, .hero__pause.is-paused .icon-pause { display: none; }
+    .hero__pause.is-paused .icon-play { display: block; }
+    @media (orientation: portrait) { .hero__dot--wide { display: none !important; } }
+    @media (orientation: landscape) { /* dots run down the right edge, always in view */
+      .hero__controls {
+        position: absolute; right: 18px; top: 0; height: 100vh; height: 100svh;
+        flex-direction: column; margin: 0; pointer-events: none;
+      }
+      .hero__controls button { height: 24px; pointer-events: auto; }
+      .hero__dot[aria-current="true"]::before { width: 6px; height: 18px; }
+    }
+
+    body.is-ready .hero__media { transform: scale(1); }
+    .hero::after { /* legibility scrim over the photo */
+      content: ""; position: absolute; inset: 0; z-index: -2;
+      background:
+        radial-gradient(ellipse at center, rgba(42, 32, 28, 0.42), transparent 75%),
+        linear-gradient(180deg, rgba(42, 34, 30, 0.5) 0%, rgba(42, 34, 30, 0.3) 40%, rgba(42, 34, 30, 0.65) 100%);
+    }
     .hero__content { max-width: 900px; }
     .hero__content > * {
       opacity: 0; transform: translateY(24px);
@@ -509,6 +565,29 @@
     .countdown__done { font: italic 300 clamp(1.4rem, 3vw, 2rem)/1.3 var(--font-serif); padding: 20px; grid-column: 1 / -1; }
 
     .hero__cta { margin-top: clamp(32px, 5vw, 48px); }
+
+    /* Scale the hero to the screen height so the countdown and RSVP button
+       are visible without scrolling, above the road at the bottom */
+    @supports (height: 1svh) {
+      .hero { padding-top: clamp(56px, 11svh, 120px); padding-bottom: clamp(44px, 8svh, 80px); }
+      .hero .eyebrow { margin-bottom: clamp(4px, 1.6svh, 1.1rem); }
+      .hero__names { font-size: clamp(2rem, min(11vw, 12.5svh), 7.5rem); }
+      .hero__meta { margin-top: clamp(8px, 2.6svh, 40px); }
+      .countdown { margin-top: clamp(10px, 3.4svh, 60px); }
+      .countdown__unit { padding-block: clamp(6px, 1.9svh, 18px); }
+      .countdown__value { font-size: clamp(1.4rem, min(6vw, 5.4svh), 3rem); }
+      .countdown__label { margin-top: clamp(3px, 0.9svh, 8px); }
+      .hero__cta { margin-top: clamp(10px, 3.2svh, 48px); }
+      @media (max-height: 820px) { .scroll-cue { display: none; } }
+      @media (max-height: 450px) { /* phones held sideways */
+        .hero { padding-top: 46px; }
+        .hero__names { font-size: 10svh; }
+      }
+      @media (orientation: portrait) {
+        .hero__names { font-size: clamp(2.6rem, min(15vw, 12.5svh), 7.5rem); }
+        .hero__controls { margin-top: clamp(8px, 2.4svh, 24px); }
+      }
+    }
 
     .scroll-cue {
       position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
@@ -1028,7 +1107,7 @@
        TODO: Add your song file (e.g. music/our-song.mp3) and uncomment the <source>.
        Music only starts after the guest taps the envelope (browsers block autoplay otherwise). -->
   <audio id="bg-music" loop preload="none">
-    <!-- <source src="music/our-song.mp3" type="audio/mpeg"> -->
+    <source src="music/Tahanan.mp3" type="audio/mpeg">
   </audio>
 
   <!-- =====================================================================
@@ -1055,13 +1134,21 @@
          HERO
          ===================================================================== -->
     <section class="hero" id="home" aria-label="Christian and Ijane are getting married">
-      <div class="hero__media">
-        <!-- TODO: Insert Hero Background Image here -->
-        <!-- Example (landscape, at least 2000px wide):
-             <img src="images/hero.jpg" alt="" fetchpriority="high">
-             Then delete the .hero__placeholder-note span below. -->
+      <!-- Photo carousel. --focus: part of the photo to keep in view on wide screens; --focus-tall: same, on phones.
+           data-wide: skipped on phones, where the crop can't fit both of you. -->
+      <div class="hero__media" id="hero-slides">
+        <div class="hero__slide is-active" style="--focus: 50% 62%; --focus-tall: 53% 50%;"><img src="images/hero/hero-1.jpg" alt="" fetchpriority="high"></div>
+        <div class="hero__slide" style="--focus: 50% 30%; --focus-tall: 50% 30%;"><img data-src="images/hero/hero-2.jpg" alt=""></div>
+        <div class="hero__slide" style="--focus: 50% 55%; --focus-tall: 53% 50%;"><img data-src="images/hero/hero-3.jpg" alt=""></div>
+        <div class="hero__slide" data-wide style="--focus: 50% 70%;"><img data-src="images/hero/hero-4.jpg" alt=""></div>
+        <div class="hero__slide" style="--focus: 50% 64%; --focus-tall: 50% 50%;"><img data-src="images/hero/hero-5.jpg" alt=""></div>
+        <div class="hero__slide" style="--focus: 50% 45%; --focus-tall: 66% 50%;"><img data-src="images/hero/hero-6.jpg" alt=""></div>
+        <div class="hero__slide" data-wide style="--focus: 50% 60%;"><img data-src="images/hero/hero-7.jpg" alt=""></div>
+        <div class="hero__slide" data-wide style="--focus: 50% 35%;"><img data-src="images/hero/hero-8.jpg" alt=""></div>
+        <div class="hero__slide" data-wide style="--focus: 50% 72%;"><img data-src="images/hero/hero-9.jpg" alt=""></div>
       </div>
-      <span class="hero__placeholder-note" aria-hidden="true">Hero photo placeholder</span>
+      <div class="hero__glow" id="hero-glow" aria-hidden="true"></div>
+      <div class="hero__motes" aria-hidden="true"><i style="--x:6%;--s:10px;--t:19s;--d:0s"></i><i style="--x:17%;--s:6px;--t:24s;--d:-9s"></i><i style="--x:29%;--s:14px;--t:21s;--d:-15s"></i><i style="--x:41%;--s:7px;--t:26s;--d:-4s"></i><i style="--x:54%;--s:11px;--t:20s;--d:-12s"></i><i style="--x:66%;--s:6px;--t:23s;--d:-18s"></i><i style="--x:77%;--s:13px;--t:25s;--d:-7s"></i><i style="--x:86%;--s:8px;--t:18s;--d:-3s"></i><i style="--x:94%;--s:10px;--t:22s;--d:-14s"></i></div>
 
       <div class="hero__content">
         <span class="eyebrow">We're getting married</span>
@@ -1084,6 +1171,13 @@
         <div class="hero__cta">
           <a href="#rsvp" class="btn btn--light">Kindly RSVP</a>
         </div>
+
+        <div class="hero__controls" id="hero-controls" role="group" aria-label="Background photos" hidden>
+          <button class="hero__pause" type="button" aria-label="Pause slideshow">
+            <svg class="icon-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>
+            <svg class="icon-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>
+          </button>
+        </div>
       </div>
 
       <span class="scroll-cue" aria-hidden="true"></span>
@@ -1105,11 +1199,15 @@
           <div class="story__media reveal reveal--left">
             <figure class="photo photo--portrait">
               <!-- TODO: Insert Photo Here — e.g. <img src="images/story-1.jpg" alt="Christian and Ijane on their first date" loading="lazy"> -->
-              <span class="photo__placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="12" cy="12" r="3.2"/><path d="M8 5l1.5-2h5L16 5"/></svg>Insert Photo</span>
+              <!-- <span class="photo__placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="12" cy="12" r="3.2"/><path d="M8 5l1.5-2h5L16 5"/></svg>Insert Photo</span> -->
+              <img src="images/story-1.jpg" alt="How we met" loading="lazy">
+              
             </figure>
             <figure class="photo photo--square">
               <!-- TODO: Insert Photo Here — e.g. <img src="images/story-2.jpg" alt="" loading="lazy"> -->
-              <span class="photo__placeholder">Photo</span>
+              <!-- <span class="photo__placeholder">Photo</span> -->
+              <img src="images/story-2.jpg" alt="How we met" loading="lazy">
+              
             </figure>
           </div>
           <div class="story__text reveal" style="--delay: 150ms">
@@ -1303,18 +1401,18 @@
           </article>
 
           <figure class="photo note__photo note__photo--a reveal reveal--zoom" style="--delay:120ms">
-            <img src="images/engagement1.JPG" alt="Christian and Ijane" loading="lazy">
+            <img src="images/note-gift.jpg" alt="Christian and Ijane" loading="lazy">
           </figure>
 
           <!-- 2 · No plus ones -->
           <figure class="photo note__photo note__photo--b reveal reveal--zoom">
-            <img src="images/engagement2.JPG" alt="Christian and Ijane" loading="lazy">
+            <img src="images/onGuestList.jpg" alt="Christian and Ijane" loading="lazy">
           </figure>
 
           <article class="note reveal" style="--delay:120ms">
             <div class="note__text">
-              <h3>Guest List</h3>
-              <p>We are keeping our day small and close to the heart. With seats carefully set for the people dearest to us, we kindly ask that <strong>only the guests named on your invitation</strong> attend.</p>
+              <h3>No Plus Ones</h3>
+              <p>We are keeping our day small and close to the heart. With seats carefully set for the people dearest to us, we respectfully request that attendance be <strong>limited to invited guests only</strong></p>
             </div>
             <svg class="note__art" viewBox="0 0 170 290" aria-hidden="true">
               <g filter="url(#wc)">
@@ -1374,12 +1472,12 @@
           </article>
 
           <figure class="photo note__photo note__photo--c reveal reveal--zoom" style="--delay:120ms">
-            <img src="images/caleruega.jpg" alt="Caleruega Chapel" loading="lazy">
+            <img src="images/onShareTheDay.jpg" alt="Caleruega Chapel" loading="lazy">
           </figure>
 
           <!-- 4 · Last dance -->
           <figure class="photo note__photo note__photo--d reveal reveal--zoom">
-            <img src="images/caleruega1.jpg" alt="Caleruega Chapel" loading="lazy">
+            <img src="images/onNightEnd.JPG" alt="Caleruega Chapel" loading="lazy">
           </figure>
 
           <article class="note note--art-left reveal" style="--delay:120ms">
@@ -1425,7 +1523,7 @@
           <div class="ornament" aria-hidden="true"><span></span></div>
           <p class="section__lede">We have reserved a seat in your honor. Please let us know if you can celebrate with us.</p>
           <!-- TODO: Set your RSVP deadline -->
-          <span class="rsvp__deadline">Respond by December 15, 2026</span>
+          <span class="rsvp__deadline">Respond by January 11, 2027</span>
         </header>
 
         <div class="rsvp__card reveal">
@@ -1700,6 +1798,111 @@
       }
     });
 
+    /* ---------- Hero carousel ---------- */
+    (function heroCarousel() {
+      const HOLD_MS = 4000, FADE_MS = 2000;
+      const hero     = $('#home');
+      const slides   = $$('.hero__slide', hero);
+      const controls = $('#hero-controls');
+      const pauseBtn = $('.hero__pause', controls);
+      const tall     = window.matchMedia('(orientation: portrait)');
+      let current = 0, request = 0, paused = prefersReducedMotion, inView = true, timer, fadeTimer;
+
+      const dots = slides.map((slide, i) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'hero__dot' + ('wide' in slide.dataset ? ' hero__dot--wide' : '');
+        dot.setAttribute('aria-label', 'Show photo ' + (i + 1));
+        dot.addEventListener('click', () => show(i));
+        controls.append(dot);
+        return dot;
+      });
+
+      const usable = (i) => !slides[i].dataset.failed && !(tall.matches && 'wide' in slides[i].dataset);
+      function neighbour(step) {
+        for (let n = 1; n < slides.length; n++) {
+          const i = (current + step * n + slides.length * n) % slides.length;
+          if (usable(i)) return i;
+        }
+        return current;
+      }
+
+      // Photos download one ahead of time rather than all at once
+      function load(i) {
+        const img = $('img', slides[i]);
+        if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
+        return img.decode();
+      }
+
+      async function show(i) {
+        const id = ++request;
+        clearTimeout(timer);
+        if (i !== current) {
+          let ok = true;
+          try { await load(i); } catch (e) { ok = false; }
+          if (id !== request) return;       // a newer tap won
+          if (ok) swap(i);
+          else { slides[i].dataset.failed = '1'; dots[i].hidden = true; dots[i].style.display = 'none'; }
+        }
+        schedule();
+      }
+
+      function swap(i) {
+        clearTimeout(fadeTimer);
+        slides.forEach(s => s.classList.remove('is-leaving'));
+        slides[current].classList.replace('is-active', 'is-leaving');
+        slides[i].classList.add('is-active');
+        current = i;
+        fadeTimer = setTimeout(() => slides.forEach(s => s.classList.remove('is-leaving')), FADE_MS + 100);
+        markDot();
+        if (!prefersReducedMotion) {
+          $('#hero-glow').animate(
+            [{ opacity: 0, transform: 'translateX(-70%)' }, { opacity: 1, offset: 0.5 }, { opacity: 0, transform: 'translateX(70%)' }],
+            { duration: FADE_MS + 400, easing: 'ease-in-out' });
+        }
+        load(neighbour(1)).catch(() => {});
+      }
+
+      function markDot() {
+        dots.forEach((d, n) => d.setAttribute('aria-current', String(n === current)));
+      }
+
+      function schedule() {
+        clearTimeout(timer);
+        if (paused || !inView || document.hidden) return;
+        // Hold on the first photo until the envelope has been opened
+        if (!document.body.classList.contains('is-ready')) { timer = setTimeout(schedule, 500); return; }
+        timer = setTimeout(() => show(neighbour(1)), HOLD_MS);
+      }
+
+      function setPaused(value) {
+        paused = value;
+        pauseBtn.classList.toggle('is-paused', paused);
+        pauseBtn.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+        schedule();
+      }
+      pauseBtn.addEventListener('click', () => setPaused(!paused));
+
+      // Swipe left / right on touch screens
+      let startX = 0, startY = 0;
+      hero.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
+      hero.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - startX, dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(neighbour(dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      document.addEventListener('visibilitychange', schedule);
+      tall.addEventListener('change', () => { if (!usable(current)) show(neighbour(1)); });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; schedule(); }).observe(hero);
+      }
+      window.addEventListener('load', () => load(neighbour(1)).catch(() => {}));
+
+      controls.hidden = false;
+      markDot();
+      setPaused(paused);
+    })();
+
     /* ---------- 3. Countdown timer ---------- */
     const countdownEl = $('#countdown');
     const units = {
@@ -1822,9 +2025,12 @@
       const { name, email, attending } = rsvpForm.elements;
       const checks = [
         [name,         name.value.trim() ? '' : 'Please enter your name.'],
-        [email,        !email.value.trim() || email.validity.valid ? '' : 'Please enter a valid email address.'],
         [attending[0], attending.value ? '' : 'Please let us know if you can attend.']
       ];
+      // The email field is optional and may be removed from the form
+      if (email) {
+        checks.splice(1, 0, [email, !email.value.trim() || email.validity.valid ? '' : 'Please enter a valid email address.']);
+      }
       let firstInvalid = null;
       checks.forEach(([control, message]) => {
         setFieldError(control, message);
